@@ -193,7 +193,7 @@ export const listBooks = createServerFn({ method: "POST" })
   });
 
 export interface BookInput {
-  id?: string;
+  id: string | undefined;
   title: string;
   subtitle: string;
   isbn: string;

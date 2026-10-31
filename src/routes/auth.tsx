@@ -7,6 +7,9 @@ import { supabase } from "@/integrations/supabase/client";
 type Tab = "signin" | "signup";
 
 export const Route = createFileRoute("/auth")({
+  validateSearch: (search: Record<string, unknown>): { tab: string | undefined } => ({
+    tab: typeof search.tab === "string" ? search.tab : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Sign in | Book Publishing Management System" },

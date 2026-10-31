@@ -1,5 +1,10 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { Link, Outlet, useRouter } from "@tanstack/react-router";
+import {
+  Link,
+  Outlet,
+  useRouter,
+  useRouterState,
+} from "@tanstack/react-router";
 import {
   BookOpen,
   FileSignature,
@@ -29,9 +34,9 @@ const MODULE_ICONS: Record<ModuleKey, typeof Users> = {
   reports: TrendingUp,
 };
 
-function navClass({ isActive }: { isActive: boolean }) {
+function navClass(isActive: boolean) {
   return [
-    "flex items-center gap-2.5 rounded-sm px-3 py-2 text-sm transition-colors",
+    "flex items-center gap-2.5 rounded-sm px-3 py-2 text-sm whitespace-nowrap transition-colors",
     isActive
       ? "bg-primary/10 font-medium text-primary"
       : "text-muted-foreground hover:bg-accent hover:text-foreground",
@@ -43,6 +48,8 @@ export function AppShell() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const modules = visibleModules(access.roles);
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const linkClass = (path: string) => navClass(pathname === path);
 
   async function signOut() {
     await queryClient.cancelQueries();
@@ -64,16 +71,21 @@ export function AppShell() {
     </div>
   );
 
-  const nav = (
+  const navLinks = (
     <>
-      <Link to="/dashboard" className={navClass} activeOptions={{ exact: true }}>
+      <Link to="/dashboard" className={linkClass("/dashboard")}>
         <LayoutDashboard className="size-4 shrink-0" />
         Dashboard
       </Link>
       {modules.map((module) => {
         const Icon = MODULE_ICONS[module.key];
         return (
-          <Link key={module.key} to={module.path} className={navClass} title={module.title}>
+          <Link
+            key={module.key}
+            to={module.path}
+            className={linkClass(module.path)}
+            title={module.title}
+          >
             <Icon className="size-4 shrink-0" />
             <span className="truncate">{module.shortTitle}</span>
           </Link>
@@ -86,7 +98,7 @@ export function AppShell() {
     <div className="min-h-screen bg-background md:grid md:grid-cols-[17rem_1fr]">
       <aside className="hidden border-r border-border bg-sidebar md:flex md:flex-col">
         {brand}
-        <nav className="flex-1 space-y-1 px-3 pb-6">{nav}</nav>
+        <nav className="flex-1 space-y-1 px-3 pb-6">{navLinks}</nav>
         <div className="border-t border-border px-5 py-4">
           <p className="truncate text-sm font-medium text-foreground">{displayName(access)}</p>
           <p className="mt-0.5 truncate text-xs text-muted-foreground">{access.email}</p>
@@ -103,7 +115,7 @@ export function AppShell() {
               ))
             )}
           </div>
-          <div className="mt-4 flex items-center gap-2">
+          <div className="mt-4 flex items-center gap-3">
             <Link
               to="/profile"
               className="text-xs font-medium text-primary underline-offset-4 hover:underline"
@@ -131,29 +143,24 @@ export function AppShell() {
             </span>
             <span className="font-display text-sm font-semibold">Book Publishing</span>
           </div>
-          <Link to="/profile" className="text-xs font-medium text-primary underline-offset-4">
-            {displayName(access).split(" ")[0]}
-          </Link>
           <Button variant="ghost" size="sm" onClick={signOut} className="h-7 px-2 text-xs">
             <LogOut className="size-3.5" />
             Sign out
           </Button>
         </header>
         <nav className="flex gap-1 overflow-x-auto border-b border-border px-3 py-2 md:hidden">
-          <Link to="/dashboard" className={navClass} activeOptions={{ exact: true }}>
+          <Link to="/dashboard" className={linkClass("/dashboard")}>
             Dashboard
           </Link>
           {modules.map((module) => (
-            <Link key={module.key} to={module.path} className={navClass} title={module.title}>
+            <Link key={module.key} to={module.path} className={linkClass(module.path)}>
               {module.shortTitle}
             </Link>
           ))}
         </nav>
 
         <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-8 sm:px-8">
-          <Suspense
-            fallback={<p className="text-sm text-muted-foreground">Loading this page…</p>}
-          >
+          <Suspense fallback={<p className="text-sm text-muted-foreground">Loading this page…</p>}>
             <Outlet />
           </Suspense>
         </main>

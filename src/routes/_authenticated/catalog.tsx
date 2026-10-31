@@ -158,7 +158,7 @@ function BookForm({
   onDone,
 }: {
   initial: typeof EMPTY_BOOK;
-  bookId?: string;
+  bookId: string | undefined;
   onDone: () => void;
 }) {
   const router = useRouter();
