@@ -8,3 +8,13 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+<!-- PROJECT:BEGIN -->
+> [!IMPORTANT]
+> The backend is the user's own external Supabase project (not Lovable Cloud).
+> All persistence and authentication go through Supabase via TanStack server
+> functions; keep application roles in their own table, separate from profile
+> data. Never introduce Supabase Edge Functions, mock datasets, or
+> localStorage-backed state as a substitute for the database.
+<!-- PROJECT:END -->
+
