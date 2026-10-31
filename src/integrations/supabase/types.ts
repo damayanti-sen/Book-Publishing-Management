@@ -14,16 +14,496 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      books: {
+        Row: {
+          category: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          isbn: string | null
+          language: string
+          published_date: string | null
+          status: Database["public"]["Enums"]["book_status"]
+          stock_quantity: number
+          subtitle: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          isbn?: string | null
+          language?: string
+          published_date?: string | null
+          status?: Database["public"]["Enums"]["book_status"]
+          stock_quantity?: number
+          subtitle?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          isbn?: string | null
+          language?: string
+          published_date?: string | null
+          status?: Database["public"]["Enums"]["book_status"]
+          stock_quantity?: number
+          subtitle?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "books_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      contracts: {
+        Row: {
+          advance_amount: number
+          book_id: string
+          contract_number: string
+          contract_type: string
+          created_at: string
+          created_by: string | null
+          end_date: string | null
+          file_path: string | null
+          id: string
+          royalty_rate: number
+          signed_date: string | null
+          start_date: string | null
+          status: Database["public"]["Enums"]["contract_status"]
+          updated_at: string
+        }
+        Insert: {
+          advance_amount?: number
+          book_id: string
+          contract_number: string
+          contract_type?: string
+          created_at?: string
+          created_by?: string | null
+          end_date?: string | null
+          file_path?: string | null
+          id?: string
+          royalty_rate?: number
+          signed_date?: string | null
+          start_date?: string | null
+          status?: Database["public"]["Enums"]["contract_status"]
+          updated_at?: string
+        }
+        Update: {
+          advance_amount?: number
+          book_id?: string
+          contract_number?: string
+          contract_type?: string
+          created_at?: string
+          created_by?: string | null
+          end_date?: string | null
+          file_path?: string | null
+          id?: string
+          royalty_rate?: number
+          signed_date?: string | null
+          start_date?: string | null
+          status?: Database["public"]["Enums"]["contract_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contracts_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "books"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contracts_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      manuscript_reviews: {
+        Row: {
+          comments: string | null
+          created_at: string
+          id: string
+          manuscript_id: string
+          reviewed_at: string | null
+          reviewer_id: string
+          status: Database["public"]["Enums"]["review_status"]
+          updated_at: string
+        }
+        Insert: {
+          comments?: string | null
+          created_at?: string
+          id?: string
+          manuscript_id: string
+          reviewed_at?: string | null
+          reviewer_id: string
+          status?: Database["public"]["Enums"]["review_status"]
+          updated_at?: string
+        }
+        Update: {
+          comments?: string | null
+          created_at?: string
+          id?: string
+          manuscript_id?: string
+          reviewed_at?: string | null
+          reviewer_id?: string
+          status?: Database["public"]["Enums"]["review_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "manuscript_reviews_manuscript_id_fkey"
+            columns: ["manuscript_id"]
+            isOneToOne: false
+            referencedRelation: "manuscripts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "manuscript_reviews_reviewer_id_fkey"
+            columns: ["reviewer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      manuscripts: {
+        Row: {
+          author_id: string
+          book_id: string | null
+          created_at: string
+          file_path: string | null
+          id: string
+          status: Database["public"]["Enums"]["manuscript_status"]
+          submitted_at: string
+          synopsis: string | null
+          title: string
+          updated_at: string
+          word_count: number | null
+        }
+        Insert: {
+          author_id: string
+          book_id?: string | null
+          created_at?: string
+          file_path?: string | null
+          id?: string
+          status?: Database["public"]["Enums"]["manuscript_status"]
+          submitted_at?: string
+          synopsis?: string | null
+          title: string
+          updated_at?: string
+          word_count?: number | null
+        }
+        Update: {
+          author_id?: string
+          book_id?: string | null
+          created_at?: string
+          file_path?: string | null
+          id?: string
+          status?: Database["public"]["Enums"]["manuscript_status"]
+          submitted_at?: string
+          synopsis?: string | null
+          title?: string
+          updated_at?: string
+          word_count?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "manuscripts_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "manuscripts_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "books"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          created_at: string
+          id: string
+          is_read: boolean
+          message: string
+          read_at: string | null
+          title: string
+          type: Database["public"]["Enums"]["notification_type"]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          message?: string
+          read_at?: string | null
+          title: string
+          type?: Database["public"]["Enums"]["notification_type"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          message?: string
+          read_at?: string | null
+          title?: string
+          type?: Database["public"]["Enums"]["notification_type"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          address: string | null
+          created_at: string
+          full_name: string
+          id: string
+          phone: string | null
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          created_at?: string
+          full_name?: string
+          id: string
+          phone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          created_at?: string
+          full_name?: string
+          id?: string
+          phone?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      royalties: {
+        Row: {
+          book_id: string | null
+          contract_id: string
+          created_at: string
+          created_by: string | null
+          gross_amount: number
+          id: string
+          paid_date: string | null
+          period: string
+          royalty_amount: number
+          status: Database["public"]["Enums"]["royalty_status"]
+          units_sold: number
+          updated_at: string
+        }
+        Insert: {
+          book_id?: string | null
+          contract_id: string
+          created_at?: string
+          created_by?: string | null
+          gross_amount?: number
+          id?: string
+          paid_date?: string | null
+          period: string
+          royalty_amount?: number
+          status?: Database["public"]["Enums"]["royalty_status"]
+          units_sold?: number
+          updated_at?: string
+        }
+        Update: {
+          book_id?: string | null
+          contract_id?: string
+          created_at?: string
+          created_by?: string | null
+          gross_amount?: number
+          id?: string
+          paid_date?: string | null
+          period?: string
+          royalty_amount?: number
+          status?: Database["public"]["Enums"]["royalty_status"]
+          units_sold?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "royalties_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "books"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "royalties_contract_id_fkey"
+            columns: ["contract_id"]
+            isOneToOne: false
+            referencedRelation: "contracts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "royalties_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sales_records: {
+        Row: {
+          book_id: string
+          channel: Database["public"]["Enums"]["sales_channel"]
+          created_at: string
+          created_by: string | null
+          gross_amount: number
+          id: string
+          notes: string | null
+          quantity: number
+          region: string | null
+          sale_date: string
+          unit_price: number
+          updated_at: string
+        }
+        Insert: {
+          book_id: string
+          channel?: Database["public"]["Enums"]["sales_channel"]
+          created_at?: string
+          created_by?: string | null
+          gross_amount?: number
+          id?: string
+          notes?: string | null
+          quantity?: number
+          region?: string | null
+          sale_date?: string
+          unit_price?: number
+          updated_at?: string
+        }
+        Update: {
+          book_id?: string
+          channel?: Database["public"]["Enums"]["sales_channel"]
+          created_at?: string
+          created_by?: string | null
+          gross_amount?: number
+          id?: string
+          notes?: string | null
+          quantity?: number
+          region?: string | null
+          sale_date?: string
+          unit_price?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_records_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "books"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_records_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_book_author: { Args: { _book_id: string }; Returns: boolean }
+      is_contract_author: { Args: { _contract_id: string }; Returns: boolean }
+      is_manuscript_author: {
+        Args: { _manuscript_id: string }
+        Returns: boolean
+      }
+      is_staff: { Args: never; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "editor" | "author" | "production"
+      book_status: "draft" | "in_production" | "published" | "out_of_print"
+      contract_status: "draft" | "active" | "expired" | "terminated"
+      manuscript_status:
+        | "submitted"
+        | "under_review"
+        | "revision_requested"
+        | "accepted"
+        | "rejected"
+      notification_type:
+        | "system"
+        | "review"
+        | "contract"
+        | "royalty"
+        | "production"
+      review_status:
+        | "pending"
+        | "in_progress"
+        | "revision_requested"
+        | "approved"
+        | "declined"
+      royalty_status: "pending" | "paid"
+      sales_channel: "direct" | "retailer" | "wholesale" | "online"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +630,33 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "editor", "author", "production"],
+      book_status: ["draft", "in_production", "published", "out_of_print"],
+      contract_status: ["draft", "active", "expired", "terminated"],
+      manuscript_status: [
+        "submitted",
+        "under_review",
+        "revision_requested",
+        "accepted",
+        "rejected",
+      ],
+      notification_type: [
+        "system",
+        "review",
+        "contract",
+        "royalty",
+        "production",
+      ],
+      review_status: [
+        "pending",
+        "in_progress",
+        "revision_requested",
+        "approved",
+        "declined",
+      ],
+      royalty_status: ["pending", "paid"],
+      sales_channel: ["direct", "retailer", "wholesale", "online"],
+    },
   },
 } as const
