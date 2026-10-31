@@ -7,8 +7,8 @@ import { supabase } from "@/integrations/supabase/client";
 type Tab = "signin" | "signup";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (search: Record<string, unknown>): { tab: string | undefined } => ({
-    tab: typeof search.tab === "string" ? search.tab : undefined,
+  validateSearch: (search: Record<string, unknown>): { tab: "signin" | "signup" } => ({
+    tab: search["tab"] === "signup" ? "signup" : "signin",
   }),
   head: () => ({
     meta: [
@@ -31,7 +31,7 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const search = Route.useSearch();
-  const [tab, setTab] = useState<Tab>(search.tab === "signup" ? "signup" : "signin");
+  const [tab, setTab] = useState<Tab>(search["tab"]);
   const [busy, setBusy] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

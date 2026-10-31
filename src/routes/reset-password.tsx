@@ -63,7 +63,7 @@ function ResetPasswordPage() {
     }
     toast.success("Password updated. You can sign in now.");
     await supabase.auth.signOut();
-    router.navigate({ to: "/auth", replace: true });
+    router.navigate({ to: "/auth", search: { tab: "signin" }, replace: true });
   }
 
   return (

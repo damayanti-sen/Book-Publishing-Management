@@ -55,7 +55,7 @@ export function AppShell() {
     await queryClient.cancelQueries();
     queryClient.clear();
     await supabase.auth.signOut();
-    router.navigate({ to: "/auth", replace: true });
+    router.navigate({ to: "/auth", search: { tab: "signin" }, replace: true });
   }
 
   const brand = (
