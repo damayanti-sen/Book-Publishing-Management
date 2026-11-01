@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { DataTable } from "@/components/data-table";
 import { Notice, PageHeader, StatusPill } from "@/components/page-parts";
 import { formatDate } from "@/lib/format";
-import { listReviews } from "@/server/db.functions";
+import { listReviews } from "@/functions/db.functions";
 
 export const Route = createFileRoute("/_authenticated/reviews")({
   loader: () => listReviews(),

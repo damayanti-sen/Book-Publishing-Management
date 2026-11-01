@@ -3,7 +3,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { AppShell } from "@/components/app-shell";
 import { AccessProvider } from "@/lib/access";
 import { supabase } from "@/integrations/supabase/client";
-import { getMyAccess } from "@/server/db.functions";
+import { getMyAccess } from "@/functions/db.functions";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,

@@ -26,7 +26,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAccess } from "@/lib/access";
 import { formatDate, formatNumber } from "@/lib/format";
 import { canManageBooks } from "@/lib/roles";
-import { createBook, listBooks, updateBook, type BookInput } from "@/server/db.functions";
+import { createBook, listBooks, updateBook, type BookInput } from "@/functions/db.functions";
 
 type BookStatus = "draft" | "in_production" | "published" | "out_of_print";
 

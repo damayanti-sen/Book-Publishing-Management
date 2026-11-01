@@ -16,5 +16,10 @@
 > functions; keep application roles in their own table, separate from profile
 > data. Never introduce Supabase Edge Functions, mock datasets, or
 > localStorage-backed state as a substitute for the database.
+>
+> Server functions that the browser calls live under `src/functions/` (never
+> `src/server/`, which the framework blocks from client imports), and role or
+> permission rules that the interface follows are kept as pure helpers under
+> `src/lib/` so they can be tested.
 <!-- PROJECT:END -->
 

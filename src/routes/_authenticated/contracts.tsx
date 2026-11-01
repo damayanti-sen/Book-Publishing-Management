@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { DataTable } from "@/components/data-table";
 import { Notice, PageHeader, StatusPill } from "@/components/page-parts";
 import { formatDate, formatMoney } from "@/lib/format";
-import { listContracts, listRoyalties } from "@/server/db.functions";
+import { listContracts, listRoyalties } from "@/functions/db.functions";
 
 export const Route = createFileRoute("/_authenticated/contracts")({
   loader: async () => {

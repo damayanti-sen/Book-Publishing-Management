@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useAccess } from "@/lib/access";
 import { formatDate } from "@/lib/format";
 import { canReview, canSeeContracts } from "@/lib/roles";
-import { getDashboard, markMyNotificationsRead } from "@/server/db.functions";
+import { getDashboard, markMyNotificationsRead } from "@/functions/db.functions";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   loader: () => getDashboard(),
