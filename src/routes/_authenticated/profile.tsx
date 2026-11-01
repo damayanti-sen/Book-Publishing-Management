@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { displayName, useAccess } from "@/lib/access";
 import { roleLabel } from "@/lib/roles";
-import { getMyAccess, updateMyProfile } from "@/server/db.functions";
+import { getMyAccess, updateMyProfile } from "@/functions/db.functions";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   loader: () => getMyAccess(),

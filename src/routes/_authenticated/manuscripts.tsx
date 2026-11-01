@@ -26,7 +26,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAccess } from "@/lib/access";
 import { formatDate } from "@/lib/format";
 import { canReview } from "@/lib/roles";
-import { listBooks, listManuscripts, setManuscriptStatus, submitManuscript } from "@/server/db.functions";
+import { listBooks, listManuscripts, setManuscriptStatus, submitManuscript } from "@/functions/db.functions";
 
 type ManuscriptStatus =
   | "submitted"

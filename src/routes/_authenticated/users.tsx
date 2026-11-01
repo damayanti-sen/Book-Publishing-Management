@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/select";
 import { formatDate } from "@/lib/format";
 import { APP_ROLES, roleLabel, type AppRole } from "@/lib/roles";
-import { assignRole, listAccounts, removeRole } from "@/server/db.functions";
+import { assignRole, listAccounts, removeRole } from "@/functions/db.functions";
 
 export const Route = createFileRoute("/_authenticated/users")({
   loader: () => listAccounts(),
