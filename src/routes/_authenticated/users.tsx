@@ -112,9 +112,9 @@ function RoleRemover({ userId, role }: { userId: string; role: AppRole }) {
 
 function RoleAdder({ userId, existing }: { userId: string; existing: AppRole[] }) {
   const router = useRouter();
-  const [role, setRole] = useState<AppRole>("author");
-  const [busy, setBusy] = useState(false);
   const options = APP_ROLES.filter((value) => !existing.includes(value));
+  const [role, setRole] = useState<AppRole>(options[0] ?? "author");
+  const [busy, setBusy] = useState(false);
 
   async function add() {
     setBusy(true);
