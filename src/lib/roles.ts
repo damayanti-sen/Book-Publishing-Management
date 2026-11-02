@@ -48,7 +48,7 @@ export const MODULES: readonly ModuleDefinition[] = [
     title: "Contracts and Royalties",
     shortTitle: "Contracts and Royalties",
     path: "/contracts",
-    roles: ["admin", "editor"],
+    roles: ["admin", "editor", "author"],
   },
   {
     key: "production",
@@ -94,7 +94,7 @@ export function canManageBooks(roles: readonly AppRole[]) {
 }
 
 export function canSeeContracts(roles: readonly AppRole[]) {
-  return holdsAny(roles, ["admin", "editor"]);
+  return holdsAny(roles, ["admin", "editor", "author"]);
 }
 
 export function canSeeSales(roles: readonly AppRole[]) {

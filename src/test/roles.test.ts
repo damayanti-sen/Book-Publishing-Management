@@ -10,10 +10,11 @@ import {
 // These are the access rules the interface must follow, mirroring the row
 // level security in the database.
 describe("module access rules", () => {
-  it("shows an author only manuscripts, review status and the catalog", () => {
+  it("shows an author manuscripts, reviews, own contracts and the catalog", () => {
     expect(visibleModules(["author"]).map((module) => module.key)).toEqual([
       "manuscripts",
       "reviews",
+      "contracts",
       "catalog",
     ]);
   });
