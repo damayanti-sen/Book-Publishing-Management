@@ -73,6 +73,7 @@ export type Database = {
       contracts: {
         Row: {
           advance_amount: number
+          author_id: string | null
           book_id: string
           contract_number: string
           contract_type: string
@@ -85,10 +86,12 @@ export type Database = {
           signed_date: string | null
           start_date: string | null
           status: Database["public"]["Enums"]["contract_status"]
+          terms: string
           updated_at: string
         }
         Insert: {
           advance_amount?: number
+          author_id?: string | null
           book_id: string
           contract_number: string
           contract_type?: string
@@ -101,10 +104,12 @@ export type Database = {
           signed_date?: string | null
           start_date?: string | null
           status?: Database["public"]["Enums"]["contract_status"]
+          terms?: string
           updated_at?: string
         }
         Update: {
           advance_amount?: number
+          author_id?: string | null
           book_id?: string
           contract_number?: string
           contract_type?: string
@@ -117,9 +122,17 @@ export type Database = {
           signed_date?: string | null
           start_date?: string | null
           status?: Database["public"]["Enums"]["contract_status"]
+          terms?: string
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "contracts_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "contracts_book_id_fkey"
             columns: ["book_id"]
@@ -317,6 +330,7 @@ export type Database = {
       }
       royalties: {
         Row: {
+          applied_rate: number | null
           book_id: string | null
           contract_id: string
           created_at: string
@@ -325,12 +339,15 @@ export type Database = {
           id: string
           paid_date: string | null
           period: string
+          period_end: string | null
+          period_start: string | null
           royalty_amount: number
           status: Database["public"]["Enums"]["royalty_status"]
           units_sold: number
           updated_at: string
         }
         Insert: {
+          applied_rate?: number | null
           book_id?: string | null
           contract_id: string
           created_at?: string
@@ -339,12 +356,15 @@ export type Database = {
           id?: string
           paid_date?: string | null
           period: string
+          period_end?: string | null
+          period_start?: string | null
           royalty_amount?: number
           status?: Database["public"]["Enums"]["royalty_status"]
           units_sold?: number
           updated_at?: string
         }
         Update: {
+          applied_rate?: number | null
           book_id?: string | null
           contract_id?: string
           created_at?: string
@@ -353,6 +373,8 @@ export type Database = {
           id?: string
           paid_date?: string | null
           period?: string
+          period_end?: string | null
+          period_start?: string | null
           royalty_amount?: number
           status?: Database["public"]["Enums"]["royalty_status"]
           units_sold?: number
@@ -468,7 +490,30 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      assign_review: {
+        Args: { p_editor: string; p_manuscript: string }
+        Returns: string
+      }
+      calculate_royalty: {
+        Args: { p_contract: string; p_end: string; p_start: string }
+        Returns: string
+      }
+      decide_review: {
+        Args: {
+          p_comments: string
+          p_decision: Database["public"]["Enums"]["review_status"]
+          p_review: string
+        }
+        Returns: undefined
+      }
+      my_has_role: {
+        Args: { wanted: Database["public"]["Enums"]["app_role"] }
+        Returns: boolean
+      }
+      record_royalty_payment: {
+        Args: { p_date: string; p_royalty: string }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "editor" | "author" | "production"
