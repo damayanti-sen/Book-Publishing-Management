@@ -1,28 +1,63 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from '@tanstack/react-start';
+import { PublishingForm, type PublishingField } from '@/components/publishing-form';
+import { useAccess } from '@/lib/access';
+import { canRecordPayments } from '@/lib/publishing';
+import { calculateRoyalty, recordPayment, saveContract, type ContractInput } from '@/functions/publishing.functions';
 
 import { DataTable } from "@/components/data-table";
-import { Notice, PageHeader, StatusPill } from "@/components/page-parts";
+import { PageHeader, StatusPill } from "@/components/page-parts";
 import { formatDate, formatMoney } from "@/lib/format";
-import { listContracts, listRoyalties } from "@/functions/db.functions";
+import { listContracts, listRoyalties, listManuscripts } from "@/functions/db.functions";
 
 export const Route = createFileRoute("/_authenticated/contracts")({
+  head: () => ({ meta: [{ title: 'Contracts and Royalties | Book Publishing Hub' }, { name: 'description', content: 'Author agreements, royalty statements and payments.' }, { property: 'og:title', content: 'Contracts and Royalties | Book Publishing Hub' }, { property: 'og:description', content: 'Author agreements, royalty statements and payments.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] }),
   loader: async () => {
-    const [contracts, royalties] = await Promise.all([listContracts(), listRoyalties()]);
-    return { contracts, royalties };
+    const [contracts, royalties, manuscripts] = await Promise.all([listContracts(), listRoyalties(), listManuscripts()]);
+    return { contracts, royalties, manuscripts };
   },
   component: ContractsPage,
 });
 
 function ContractsPage() {
-  const { contracts, royalties } = Route.useLoaderData();
+  const { contracts, royalties, manuscripts } = Route.useLoaderData();
+  const access = useAccess();
+  const admin = access.roles.includes('admin');
+  const payments = canRecordPayments(access.roles);
+  const save = useServerFn(saveContract);
+  const calculate = useServerFn(calculateRoyalty);
+  const pay = useServerFn(recordPayment);
+  const linked = manuscripts.filter(m => m.book_id);
+  const contractFields = (row?: (typeof contracts)[number]): PublishingField[] => [
+    { name: 'link', label: 'Book and author', value: row ? `${row.book_id}:${row.author_id}` : '', options: [...new Map(linked.map(m => [`${m.book_id}:${m.author_id}`, { value: `${m.book_id}:${m.author_id}`, label: `${m.title} — ${m.authorName}` }])).values()] },
+    { name: 'number', label: 'Contract number', value: row?.contract_number },
+    { name: 'type', label: 'Contract type', value: row?.contract_type ?? 'Publishing agreement' },
+    { name: 'terms', label: 'Contract terms', type: 'textarea', value: row?.terms },
+    { name: 'status', label: 'Status', value: row?.status ?? 'draft', options: ['draft','active','expired','terminated'].map(s => ({ value: s, label: s })) },
+    { name: 'start', label: 'Start date', type: 'date', value: row?.start_date ?? '', required: false },
+    { name: 'end', label: 'End date', type: 'date', value: row?.end_date ?? '', required: false },
+    { name: 'advance', label: 'Advance amount', type: 'number', value: row?.advance_amount ?? 0, min: 0, step: '0.01' },
+    { name: 'rate', label: 'Royalty rate (%)', type: 'number', value: row?.royalty_rate ?? 0, min: 0, max: 100, step: '0.01' },
+    { name: 'signed', label: 'Signed date', type: 'date', value: row?.signed_date ?? '', required: false },
+  ];
+  const saveValues = (v: Record<string,string>, id?: string) => {
+    const [book_id, author_id] = v.link.split(':');
+    return save({ data: { id, book_id, author_id, contract_number: v.number, contract_type: v.type, terms: v.terms, status: v.status as ContractInput['status'], start_date: v.start, end_date: v.end, signed_date: v.signed, advance_amount: Number(v.advance), royalty_rate: Number(v.rate) } });
+  };
 
   return (
     <>
       <PageHeader
         eyebrow="Module 4"
         title="Contracts and royalties"
-        description="Agreements with authors and the royalty statements recorded against them."
-      />
+      >
+        {admin && <PublishingForm title="Create contract" action="Add contract" fields={contractFields()} submit={v => saveValues(v)} />}
+        {payments && <PublishingForm title="Calculate royalty statement" action="Calculate royalties" fields={[
+          { name: 'contract', label: 'Contract', options: contracts.filter(c => c.author_id).map(c => ({ value: c.id, label: `${c.contract_number} — ${c.bookTitle} — ${c.authorName}` })) },
+          { name: 'start', label: 'Period start', type: 'date' },
+          { name: 'end', label: 'Period end', type: 'date' },
+        ]} submit={v => calculate({ data: { contractId: v.contract, start: v.start, end: v.end } })} />}
+      </PageHeader>
 
       <div className="space-y-10">
         <section>
@@ -34,6 +69,8 @@ function ContractsPage() {
             columns={[
               { header: "Number", cell: (row) => row.contract_number },
               { header: "Book", cell: (row) => row.bookTitle },
+              { header: 'Author', cell: row => row.authorName },
+              { header: 'Terms', cell: row => <span className="block max-w-sm whitespace-pre-wrap">{row.terms || '—'}</span> },
               { header: "Type", cell: (row) => row.contract_type },
               { header: "Status", cell: (row) => <StatusPill>{row.status}</StatusPill> },
               {
@@ -47,6 +84,7 @@ function ContractsPage() {
                 cell: (row) => `${Number(row.royalty_rate || 0).toFixed(2)}%`,
               },
               { header: "Signed", cell: (row) => formatDate(row.signed_date) },
+              { header: 'Actions', cell: row => admin ? <PublishingForm title="Update contract" action="Edit" fields={contractFields(row)} submit={v => saveValues(v, row.id)} /> : '—' },
             ]}
           />
         </section>
@@ -64,16 +102,16 @@ function ContractsPage() {
               { header: "Units", cell: (row) => row.units_sold.toLocaleString() },
               { header: "Gross", cell: (row) => formatMoney(row.gross_amount) },
               { header: "Royalty", cell: (row) => formatMoney(row.royalty_amount) },
+              { header: 'Applied rate', cell: row => row.applied_rate == null ? '—' : `${row.applied_rate}%` },
               { header: "Status", cell: (row) => <StatusPill>{row.status}</StatusPill> },
               { header: "Paid on", cell: (row) => formatDate(row.paid_date) },
+              { header: 'Payment', cell: row => payments && row.status === 'pending' ? <PublishingForm title="Record payment" action="Record payment" fields={[
+                { name: 'date', label: 'Payment date', type: 'date' },
+              ]} submit={v => pay({ data: { royaltyId: row.id, paidDate: v.date } })}><p className="text-sm">{row.contractNumber} · {formatMoney(row.royalty_amount)}</p></PublishingForm> : '—' },
             ]}
           />
         </section>
 
-        <Notice>
-          These records are read-only for now. Adding contracts and royalty statements comes with
-          the next stage of the build.
-        </Notice>
       </div>
     </>
   );
