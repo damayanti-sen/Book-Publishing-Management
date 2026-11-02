@@ -335,12 +335,13 @@ export const listContracts = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("contracts")
-      .select("*, book:books ( title )")
+      .select("*, book:books ( title ), author:profiles!contracts_author_id_fkey ( full_name )")
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
     return (data ?? []).map((row) => ({
       ...row,
       bookTitle: row.book?.title ?? "Book removed",
+      authorName: row.author?.full_name || "Author not linked",
     }));
   });
 

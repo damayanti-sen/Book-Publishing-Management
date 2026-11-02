@@ -1,0 +1,14 @@
+CREATE SCHEMA IF NOT EXISTS publishing_private; REVOKE ALL ON SCHEMA publishing_private FROM PUBLIC,anon; GRANT USAGE ON SCHEMA publishing_private TO authenticated;
+ALTER FUNCTION public.my_has_role(public.app_role) SET SCHEMA publishing_private;
+CREATE FUNCTION public.my_has_role(wanted public.app_role) RETURNS boolean LANGUAGE sql STABLE SECURITY INVOKER SET search_path=public AS $$ SELECT publishing_private.my_has_role(wanted) $$;
+REVOKE ALL ON FUNCTION public.my_has_role(public.app_role) FROM PUBLIC,anon; GRANT EXECUTE ON FUNCTION public.my_has_role(public.app_role) TO authenticated;
+ALTER FUNCTION public.assign_review(uuid,uuid) SET SCHEMA publishing_private;
+ALTER FUNCTION public.decide_review(uuid,public.review_status,text) SET SCHEMA publishing_private;
+ALTER FUNCTION public.calculate_royalty(uuid,date,date) SET SCHEMA publishing_private;
+ALTER FUNCTION public.record_royalty_payment(uuid,date) SET SCHEMA publishing_private;
+CREATE FUNCTION public.assign_review(p_manuscript uuid,p_editor uuid) RETURNS uuid LANGUAGE sql SECURITY INVOKER SET search_path=public AS $$ SELECT publishing_private.assign_review(p_manuscript,p_editor) $$;
+CREATE FUNCTION public.decide_review(p_review uuid,p_decision public.review_status,p_comments text) RETURNS void LANGUAGE sql SECURITY INVOKER SET search_path=public AS $$ SELECT publishing_private.decide_review(p_review,p_decision,p_comments) $$;
+CREATE FUNCTION public.calculate_royalty(p_contract uuid,p_start date,p_end date) RETURNS uuid LANGUAGE sql SECURITY INVOKER SET search_path=public AS $$ SELECT publishing_private.calculate_royalty(p_contract,p_start,p_end) $$;
+CREATE FUNCTION public.record_royalty_payment(p_royalty uuid,p_date date) RETURNS void LANGUAGE sql SECURITY INVOKER SET search_path=public AS $$ SELECT publishing_private.record_royalty_payment(p_royalty,p_date) $$;
+REVOKE ALL ON FUNCTION public.assign_review(uuid,uuid),public.decide_review(uuid,public.review_status,text),public.calculate_royalty(uuid,date,date),public.record_royalty_payment(uuid,date) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.assign_review(uuid,uuid),public.decide_review(uuid,public.review_status,text),public.calculate_royalty(uuid,date,date),public.record_royalty_payment(uuid,date) TO authenticated;
