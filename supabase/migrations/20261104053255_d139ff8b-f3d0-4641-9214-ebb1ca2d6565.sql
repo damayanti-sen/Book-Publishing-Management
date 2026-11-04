@@ -1,0 +1,1 @@
+REVOKE INSERT ON public.manuscript_reviews FROM authenticated;
