@@ -52,7 +52,7 @@ function ReviewsPage() {
               header: "Comments",
               cell: (row) =>
                 row.comments ? (
-                  <span className="line-clamp-3 max-w-md text-muted-foreground">
+                  <span className="block max-w-md whitespace-pre-wrap break-words text-muted-foreground">
                     {row.comments}
                   </span>
                 ) : (

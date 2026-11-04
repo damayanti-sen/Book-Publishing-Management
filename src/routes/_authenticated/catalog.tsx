@@ -1,4 +1,5 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { pageHead } from '@/lib/page-head';
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -45,6 +46,7 @@ const EMPTY_BOOK = {
 };
 
 export const Route = createFileRoute("/_authenticated/catalog")({
+  head: () => pageHead('Book Catalog', 'Publishing titles and book inventory.'),
   loader: () => listBooks(),
   component: CatalogPage,
 });

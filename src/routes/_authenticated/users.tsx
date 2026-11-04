@@ -1,4 +1,5 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { pageHead } from '@/lib/page-head';
 import { useState } from "react";
 import { X } from "lucide-react";
 import { toast } from "sonner";
@@ -19,6 +20,7 @@ import { APP_ROLES, roleLabel, type AppRole } from "@/lib/roles";
 import { assignRole, listAccounts, removeRole } from "@/functions/db.functions";
 
 export const Route = createFileRoute("/_authenticated/users")({
+  head: () => pageHead('Users and Accounts', 'Publishing team accounts and protected roles.'),
   loader: () => listAccounts(),
   component: UsersPage,
 });
