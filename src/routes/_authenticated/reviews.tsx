@@ -34,7 +34,7 @@ function ReviewsPage() {
         {access.roles.includes('admin') && <PublishingForm title="Assign manuscript" action="Assign manuscript" fields={[
           { name: 'manuscript', label: 'Manuscript', options: manuscripts.filter(m => !reviews.some(r => r.manuscript_id === m.id && ['pending','in_progress'].includes(r.status))).map(m => ({ value: m.id, label: m.title })) },
           { name: 'editor', label: 'Editor', options: editors.map(e => ({ value: e.id, label: e.full_name || e.email || 'Unnamed Editor' })) },
-        ]} submit={v => assign({ data: { manuscriptId: v.manuscript, editorId: v.editor } })} />}
+        ]} submit={v => assign({ data: { manuscriptId: (v['manuscript'] ?? ''), editorId: (v['editor'] ?? '') } })} />}
       </PageHeader>
 
       <div className="space-y-4">
@@ -64,7 +64,7 @@ function ReviewsPage() {
               <PublishingForm title="Save review decision" action="Review" fields={[
                 { name: 'decision', label: 'Decision', options: [{ value: 'approved', label: 'Accept' }, { value: 'declined', label: 'Reject' }, { value: 'revision_requested', label: 'Request Revision' }] },
                 { name: 'comments', label: 'Review comments', type: 'textarea' },
-              ]} submit={v => decide({ data: { reviewId: row.id, decision: v.decision as ReviewDecision, comments: v.comments } })} /> : '—' },
+              ]} submit={v => decide({ data: { reviewId: row.id, decision: (v['decision'] ?? '') as ReviewDecision, comments: (v['comments'] ?? '') } })} /> : '—' },
           ]}
         />
       </div>

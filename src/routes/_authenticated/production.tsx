@@ -41,7 +41,7 @@ function ProductionPage() {
           { name: 'date', label: 'Sale date', type: 'date' },
           { name: 'revenue', label: 'Revenue', type: 'number', min: 0, step: '0.01' },
           { name: 'channel', label: 'Channel', value: 'direct', options: ['direct','retailer','wholesale','online'].map(c => ({ value: c, label: c })) },
-        ]} submit={v => saveSale({ data: { book_id: v.book, quantity: Number(v.quantity), sale_date: v.date, gross_amount: Number(v.revenue), channel: v.channel as Database['public']['Enums']['sales_channel'] } })} />}
+        ]} submit={v => saveSale({ data: { book_id: (v['book'] ?? ''), quantity: Number((v['quantity'] ?? '')), sale_date: (v['date'] ?? ''), gross_amount: Number((v['revenue'] ?? '')), channel: (v['channel'] ?? '') as Database['public']['Enums']['sales_channel'] } })} />}
       </PageHeader>
 
       <div className="mb-8 grid gap-3 sm:grid-cols-3">

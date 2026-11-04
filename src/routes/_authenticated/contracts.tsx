@@ -30,9 +30,9 @@ function ContractsPage() {
   const linked = manuscripts.filter(m => m.book_id);
   const contractFields = (row?: (typeof contracts)[number]): PublishingField[] => [
     { name: 'link', label: 'Book and author', value: row ? `${row.book_id}:${row.author_id}` : '', options: [...new Map(linked.map(m => [`${m.book_id}:${m.author_id}`, { value: `${m.book_id}:${m.author_id}`, label: `${m.title} — ${m.authorName}` }])).values()] },
-    { name: 'number', label: 'Contract number', value: row?.contract_number },
+    { name: 'number', label: 'Contract number', value: row?.contract_number ?? '' },
     { name: 'type', label: 'Contract type', value: row?.contract_type ?? 'Publishing agreement' },
-    { name: 'terms', label: 'Contract terms', type: 'textarea', value: row?.terms },
+    { name: 'terms', label: 'Contract terms', type: 'textarea', value: row?.terms ?? '' },
     { name: 'status', label: 'Status', value: row?.status ?? 'draft', options: ['draft','active','expired','terminated'].map(s => ({ value: s, label: s })) },
     { name: 'start', label: 'Start date', type: 'date', value: row?.start_date ?? '', required: false },
     { name: 'end', label: 'End date', type: 'date', value: row?.end_date ?? '', required: false },
@@ -41,8 +41,9 @@ function ContractsPage() {
     { name: 'signed', label: 'Signed date', type: 'date', value: row?.signed_date ?? '', required: false },
   ];
   const saveValues = (v: Record<string,string>, id?: string) => {
-    const [book_id, author_id] = v.link.split(':');
-    return save({ data: { id, book_id, author_id, contract_number: v.number, contract_type: v.type, terms: v.terms, status: v.status as ContractInput['status'], start_date: v.start, end_date: v.end, signed_date: v.signed, advance_amount: Number(v.advance), royalty_rate: Number(v.rate) } });
+    const [book_id, author_id] = (v['link'] ?? '').split(':');
+    if (!book_id || !author_id) throw new Error('Choose a book and author.');
+    return save({ data: { id, book_id, author_id, contract_number: (v['number'] ?? ''), contract_type: (v['type'] ?? ''), terms: (v['terms'] ?? ''), status: (v['status'] ?? '') as ContractInput['status'], start_date: (v['start'] ?? ''), end_date: (v['end'] ?? ''), signed_date: (v['signed'] ?? ''), advance_amount: Number((v['advance'] ?? '')), royalty_rate: Number((v['rate'] ?? '')) } });
   };
 
   return (
@@ -56,7 +57,7 @@ function ContractsPage() {
           { name: 'contract', label: 'Contract', options: contracts.filter(c => c.author_id).map(c => ({ value: c.id, label: `${c.contract_number} — ${c.bookTitle} — ${c.authorName}` })) },
           { name: 'start', label: 'Period start', type: 'date' },
           { name: 'end', label: 'Period end', type: 'date' },
-        ]} submit={v => calculate({ data: { contractId: v.contract, start: v.start, end: v.end } })} />}
+        ]} submit={v => calculate({ data: { contractId: (v['contract'] ?? ''), start: (v['start'] ?? ''), end: (v['end'] ?? '') } })} />}
       </PageHeader>
 
       <div className="space-y-10">
@@ -107,7 +108,7 @@ function ContractsPage() {
               { header: "Paid on", cell: (row) => formatDate(row.paid_date) },
               { header: 'Payment', cell: row => payments && row.status === 'pending' ? <PublishingForm title="Record payment" action="Record payment" fields={[
                 { name: 'date', label: 'Payment date', type: 'date' },
-              ]} submit={v => pay({ data: { royaltyId: row.id, paidDate: v.date } })}><p className="text-sm">{row.contractNumber} · {formatMoney(row.royalty_amount)}</p></PublishingForm> : '—' },
+              ]} submit={v => pay({ data: { royaltyId: row.id, paidDate: (v['date'] ?? '') } })}><p className="text-sm">{row.contractNumber} · {formatMoney(row.royalty_amount)}</p></PublishingForm> : '—' },
             ]}
           />
         </section>
