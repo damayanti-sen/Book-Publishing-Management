@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { pageHead } from '@/lib/page-head';
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -11,6 +12,7 @@ import { canReview, canSeeContracts } from "@/lib/roles";
 import { getDashboard, markMyNotificationsRead } from "@/functions/db.functions";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
+  head: () => pageHead('Dashboard', 'Your publishing dashboard and in-app notifications.'),
   loader: () => getDashboard(),
   component: DashboardPage,
 });

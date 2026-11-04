@@ -3,33 +3,33 @@ import { useServerFn } from '@tanstack/react-start';
 import { PublishingForm, type PublishingField } from '@/components/publishing-form';
 import { useAccess } from '@/lib/access';
 import { canRecordPayments } from '@/lib/publishing';
-import { calculateRoyalty, recordPayment, saveContract, type ContractInput } from '@/functions/publishing.functions';
+import { calculateRoyalty, recordPayment, saveContract, getContractAuthors, type ContractInput } from '@/functions/publishing.functions';
 
 import { DataTable } from "@/components/data-table";
 import { PageHeader, StatusPill } from "@/components/page-parts";
 import { formatDate, formatMoney } from "@/lib/format";
-import { listContracts, listRoyalties, listManuscripts } from "@/functions/db.functions";
+import { listContracts, listRoyalties, listBooks } from "@/functions/db.functions";
 
 export const Route = createFileRoute("/_authenticated/contracts")({
   head: () => ({ meta: [{ title: 'Contracts and Royalties | Book Publishing Hub' }, { name: 'description', content: 'Author agreements, royalty statements and payments.' }, { property: 'og:title', content: 'Contracts and Royalties | Book Publishing Hub' }, { property: 'og:description', content: 'Author agreements, royalty statements and payments.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] }),
   loader: async () => {
-    const [contracts, royalties, manuscripts] = await Promise.all([listContracts(), listRoyalties(), listManuscripts()]);
-    return { contracts, royalties, manuscripts };
+    const [contracts, royalties, books, authors] = await Promise.all([listContracts(), listRoyalties(), listBooks(), getContractAuthors()]);
+    return { contracts, royalties, books, authors };
   },
   component: ContractsPage,
 });
 
 function ContractsPage() {
-  const { contracts, royalties, manuscripts } = Route.useLoaderData();
+  const { contracts, royalties, books, authors } = Route.useLoaderData();
   const access = useAccess();
   const admin = access.roles.includes('admin');
   const payments = canRecordPayments(access.roles);
   const save = useServerFn(saveContract);
   const calculate = useServerFn(calculateRoyalty);
   const pay = useServerFn(recordPayment);
-  const linked = manuscripts.filter(m => m.book_id);
   const contractFields = (row?: (typeof contracts)[number]): PublishingField[] => [
-    { name: 'link', label: 'Book and author', value: row ? `${row.book_id}:${row.author_id}` : '', options: [...new Map(linked.map(m => [`${m.book_id}:${m.author_id}`, { value: `${m.book_id}:${m.author_id}`, label: `${m.title} — ${m.authorName}` }])).values()] },
+    { name: 'book', label: 'Book', value: row?.book_id ?? '', options: books.map(b => ({ value: b.id, label: b.title })) },
+    { name: 'author', label: 'Author', value: row?.author_id ?? '', options: authors.map(a => ({ value: a.id, label: a.full_name || a.email || 'Unnamed Author' })) },
     { name: 'number', label: 'Contract number', value: row?.contract_number ?? '' },
     { name: 'type', label: 'Contract type', value: row?.contract_type ?? 'Publishing agreement' },
     { name: 'terms', label: 'Contract terms', type: 'textarea', value: row?.terms ?? '' },
@@ -41,7 +41,7 @@ function ContractsPage() {
     { name: 'signed', label: 'Signed date', type: 'date', value: row?.signed_date ?? '', required: false },
   ];
   const saveValues = (v: Record<string,string>, id?: string) => {
-    const [book_id, author_id] = (v['link'] ?? '').split(':');
+    const book_id = v['book']; const author_id = v['author'];
     if (!book_id || !author_id) throw new Error('Choose a book and author.');
     return save({ data: { id, book_id, author_id, contract_number: (v['number'] ?? ''), contract_type: (v['type'] ?? ''), terms: (v['terms'] ?? ''), status: (v['status'] ?? '') as ContractInput['status'], start_date: (v['start'] ?? ''), end_date: (v['end'] ?? ''), signed_date: (v['signed'] ?? ''), advance_amount: Number((v['advance'] ?? '')), royalty_rate: Number((v['rate'] ?? '')) } });
   };

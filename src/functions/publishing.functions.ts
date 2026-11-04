@@ -20,6 +20,19 @@ export const getReviewOptions = createServerFn({ method: 'POST' }).middleware([r
   if (profileError) throw new Error(profileError.message);
   return profiles ?? [];
 });
+export const getContractAuthors = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const { data: admin, error } = await context.supabase.rpc('my_has_role', { wanted: 'admin' });
+  if (error) throw new Error(error.message);
+  if (!admin) return [];
+  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+  const { data: roles, error: roleError } = await supabaseAdmin.from('user_roles').select('user_id').eq('role', 'author');
+  if (roleError) throw new Error(roleError.message);
+  const ids = (roles ?? []).map(r => r.user_id);
+  if (!ids.length) return [];
+  const { data: profiles, error: profileError } = await context.supabase.from('profiles').select('id, full_name, email').in('id', ids);
+  if (profileError) throw new Error(profileError.message);
+  return profiles ?? [];
+});
 export const assignReview = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
   .inputValidator(z.object({ manuscriptId: uuid, editorId: uuid }))
   .handler(async ({ data, context }) => {

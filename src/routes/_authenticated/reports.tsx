@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { pageHead } from '@/lib/page-head';
 
 import { DataTable } from "@/components/data-table";
 import { Notice, PageHeader, StatCard } from "@/components/page-parts";
@@ -6,6 +7,7 @@ import { formatMoney, formatNumber } from "@/lib/format";
 import { listBooks, listRoyalties, listSales } from "@/functions/db.functions";
 
 export const Route = createFileRoute("/_authenticated/reports")({
+  head: () => pageHead('Reports', 'Sales, royalties and inventory totals.'),
   loader: async () => {
     const [sales, royalties, books] = await Promise.all([
       listSales(),

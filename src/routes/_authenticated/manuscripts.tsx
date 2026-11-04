@@ -1,4 +1,5 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { pageHead } from '@/lib/page-head';
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -44,6 +45,7 @@ const MANUSCRIPT_STATUSES: ManuscriptStatus[] = [
 ];
 
 export const Route = createFileRoute("/_authenticated/manuscripts")({
+  head: () => pageHead('Manuscripts', 'Your manuscript submissions and their current status.'),
   loader: async () => {
     const [manuscripts, books] = await Promise.all([listManuscripts(), listBooks()]);
     return { manuscripts, books };

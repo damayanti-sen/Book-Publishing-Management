@@ -1,4 +1,5 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { pageHead } from '@/lib/page-head';
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -13,6 +14,7 @@ import { roleLabel } from "@/lib/roles";
 import { getMyAccess, updateMyProfile } from "@/functions/db.functions";
 
 export const Route = createFileRoute("/_authenticated/profile")({
+  head: () => pageHead('Your Account', 'Your publishing account details.'),
   loader: () => getMyAccess(),
   component: ProfilePage,
 });

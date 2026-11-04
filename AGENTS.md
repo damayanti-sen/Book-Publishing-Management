@@ -25,5 +25,5 @@
 
 - Publishing decisions, stock deductions, royalty calculations and payments are atomic database operations with caller checks; public RPC wrappers invoke private-schema implementations to avoid exposing privileged helpers.
 - Royalty statements snapshot sales totals and rates; overlapping periods and later sales inside statement periods are blocked so paid statements cannot silently change.
-- Contracts use explicit author ownership validated against book-linked manuscripts; never infer private contract access solely from sharing a book.
+- Contracts use explicit author ownership validated against protected Author role rows; never infer private contract access solely from sharing a book.
 
