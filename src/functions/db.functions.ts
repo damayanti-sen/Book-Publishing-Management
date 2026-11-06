@@ -203,6 +203,7 @@ export interface BookInput {
   status: BookStatus;
   published_date: string;
   stock_quantity: number;
+  expected_stock_quantity?: number;
 }
 
 async function writeBook(context: { supabase: Client; userId: string }, data: BookInput) {
@@ -224,12 +225,14 @@ async function writeBook(context: { supabase: Client; userId: string }, data: Bo
     stock_quantity: numberOrNull(data.stock_quantity) ?? 0,
   };
 
+  if (data.id && data.expected_stock_quantity === undefined) throw new Error('Reload the book before saving.');
   const query = data.id
-    ? context.supabase.from("books").update(payload).eq("id", data.id)
+    ? context.supabase.from("books").update(payload).eq("id", data.id).eq('stock_quantity', data.expected_stock_quantity ?? 0)
     : context.supabase.from("books").insert({ ...payload, created_by: context.userId });
 
-  const { error } = await query;
+  const { data: saved, error } = await query.select('id').maybeSingle();
   if (error) throw new Error(error.message);
+  if (!saved) throw new Error('Stock changed while this book was open. Reload the book and try again.');
   return { ok: true };
 }
 
