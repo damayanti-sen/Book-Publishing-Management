@@ -1,0 +1,17 @@
+CREATE OR REPLACE FUNCTION public.guard_manuscript() RETURNS trigger LANGUAGE plpgsql SET search_path=public AS $$ BEGIN
+ IF TG_OP='UPDATE' AND NOT(public.my_has_role('admin') OR public.my_has_role('editor')) AND (NEW.status IS DISTINCT FROM OLD.status OR NEW.author_id IS DISTINCT FROM OLD.author_id OR NEW.book_id IS DISTINCT FROM OLD.book_id) THEN RAISE EXCEPTION 'Only editing staff can change manuscript status or ownership'; END IF;
+ IF TG_OP='UPDATE' AND NEW.status IS DISTINCT FROM OLD.status AND NEW.status IN ('accepted','rejected','revision_requested') AND NOT EXISTS(SELECT 1 FROM public.manuscript_reviews r WHERE r.manuscript_id=NEW.id AND r.reviewed_at IS NOT NULL AND length(trim(r.comments))>0 AND r.status=CASE NEW.status WHEN 'accepted' THEN 'approved'::public.review_status WHEN 'rejected' THEN 'declined'::public.review_status ELSE 'revision_requested'::public.review_status END AND (public.my_has_role('admin') OR (r.reviewer_id=auth.uid() AND public.my_has_role('editor'))) AND r.id=(SELECT id FROM public.manuscript_reviews WHERE manuscript_id=NEW.id ORDER BY created_at DESC LIMIT 1)) THEN RAISE EXCEPTION 'Record a decision with comments in the assigned review first'; END IF;
+ IF TG_OP='INSERT' AND NEW.status<>'submitted' THEN RAISE EXCEPTION 'New manuscripts must be submitted'; END IF;
+ RETURN NEW; END $$;
+ALTER TABLE public.royalties DROP CONSTRAINT royalties_contract_id_fkey, ADD CONSTRAINT royalties_contract_id_fkey FOREIGN KEY(contract_id) REFERENCES public.contracts(id) ON DELETE RESTRICT;
+CREATE OR REPLACE FUNCTION publishing_private.calculate_royalty(p_contract uuid,p_start date,p_end date) RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ DECLARE c public.contracts; total numeric; units bigint; result uuid; BEGIN
+ IF NOT(public.my_has_role('admin') OR public.my_has_role('editor')) THEN RAISE EXCEPTION 'Not authorized'; END IF;
+ SELECT * INTO c FROM public.contracts WHERE id=p_contract FOR UPDATE;
+ IF NOT FOUND OR c.author_id IS NULL THEN RAISE EXCEPTION 'Choose a contract with an author'; END IF;
+ IF c.status<>'active' THEN RAISE EXCEPTION 'Only active contracts can generate royalty statements'; END IF;
+ IF p_start IS NULL OR p_end IS NULL OR p_end<p_start OR p_end>CURRENT_DATE OR (c.start_date IS NOT NULL AND p_start<c.start_date) OR (c.end_date IS NOT NULL AND p_end>c.end_date) THEN RAISE EXCEPTION 'Choose valid statement dates within the contract term'; END IF;
+ PERFORM pg_advisory_xact_lock(hashtextextended(c.book_id::text,0));
+ IF EXISTS(SELECT 1 FROM public.royalties WHERE contract_id=c.id AND (period_start IS NULL OR (period_start<=p_end AND period_end>=p_start))) THEN RAISE EXCEPTION 'This statement overlaps an existing statement or an undated legacy statement'; END IF;
+ SELECT coalesce(sum(quantity),0),coalesce(sum(gross_amount),0) INTO units,total FROM public.sales_records WHERE book_id=c.book_id AND sale_date BETWEEN p_start AND p_end;
+ INSERT INTO public.royalties(contract_id,book_id,period,period_start,period_end,applied_rate,units_sold,gross_amount,royalty_amount,created_by) VALUES(c.id,c.book_id,p_start::text||' to '||p_end::text,p_start,p_end,c.royalty_rate,units,total,round(total*c.royalty_rate/100,2),auth.uid()) RETURNING id INTO result; RETURN result;
+END $$;
