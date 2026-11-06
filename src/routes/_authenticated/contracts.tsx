@@ -54,7 +54,7 @@ function ContractsPage() {
       >
         {admin && <PublishingForm title="Create contract" action="Add contract" fields={contractFields()} submit={v => saveValues(v)} />}
         {payments && <PublishingForm title="Calculate royalty statement" action="Calculate royalties" fields={[
-          { name: 'contract', label: 'Contract', options: contracts.filter(c => c.author_id).map(c => ({ value: c.id, label: `${c.contract_number} — ${c.bookTitle} — ${c.authorName}` })) },
+          { name: 'contract', label: 'Contract', options: contracts.filter(c => c.author_id && c.status === 'active').map(c => ({ value: c.id, label: `${c.contract_number} — ${c.bookTitle} — ${c.authorName}` })) },
           { name: 'start', label: 'Period start', type: 'date' },
           { name: 'end', label: 'Period end', type: 'date' },
         ]} submit={v => calculate({ data: { contractId: (v['contract'] ?? ''), start: (v['start'] ?? ''), end: (v['end'] ?? '') } })} />}

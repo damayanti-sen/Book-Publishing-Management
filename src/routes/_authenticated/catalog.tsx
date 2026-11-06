@@ -185,6 +185,7 @@ function BookForm({
       status: form.status,
       published_date: form.published_date,
       stock_quantity: Number(form.stock_quantity) || 0,
+      expected_stock_quantity: Number(initial.stock_quantity),
     };
     try {
       await (bookId ? updateBook : createBook)({ data: payload });
