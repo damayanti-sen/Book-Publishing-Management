@@ -16,13 +16,17 @@ export type Database = {
     Tables: {
       books: {
         Row: {
+          author_name: string | null
           category: string | null
           created_at: string
           created_by: string | null
           description: string | null
+          edition: string | null
           id: string
           isbn: string | null
           language: string
+          planned_publication_date: string | null
+          price: number | null
           published_date: string | null
           status: Database["public"]["Enums"]["book_status"]
           stock_quantity: number
@@ -31,13 +35,17 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          author_name?: string | null
           category?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null
+          edition?: string | null
           id?: string
           isbn?: string | null
           language?: string
+          planned_publication_date?: string | null
+          price?: number | null
           published_date?: string | null
           status?: Database["public"]["Enums"]["book_status"]
           stock_quantity?: number
@@ -46,13 +54,17 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          author_name?: string | null
           category?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null
+          edition?: string | null
           id?: string
           isbn?: string | null
           language?: string
+          planned_publication_date?: string | null
+          price?: number | null
           published_date?: string | null
           status?: Database["public"]["Enums"]["book_status"]
           stock_quantity?: number
@@ -149,6 +161,111 @@ export type Database = {
           },
         ]
       }
+      distributions: {
+        Row: {
+          book_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          quantity: number
+          recipient_name: string
+          recipient_type: string
+          shipment_details: string | null
+          shipped_date: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          book_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          quantity: number
+          recipient_name: string
+          recipient_type: string
+          shipment_details?: string | null
+          shipped_date?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          book_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          quantity?: number
+          recipient_name?: string
+          recipient_type?: string
+          shipment_details?: string | null
+          shipped_date?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "distributions_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "books"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "distributions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      manuscript_files: {
+        Row: {
+          created_at: string
+          file_name: string
+          file_path: string
+          id: string
+          kind: string
+          manuscript_id: string
+          uploaded_by: string | null
+          version: number | null
+        }
+        Insert: {
+          created_at?: string
+          file_name: string
+          file_path: string
+          id?: string
+          kind: string
+          manuscript_id: string
+          uploaded_by?: string | null
+          version?: number | null
+        }
+        Update: {
+          created_at?: string
+          file_name?: string
+          file_path?: string
+          id?: string
+          kind?: string
+          manuscript_id?: string
+          uploaded_by?: string | null
+          version?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "manuscript_files_manuscript_id_fkey"
+            columns: ["manuscript_id"]
+            isOneToOne: false
+            referencedRelation: "manuscripts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "manuscript_files_uploaded_by_fkey"
+            columns: ["uploaded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       manuscript_reviews: {
         Row: {
           comments: string | null
@@ -203,7 +320,9 @@ export type Database = {
           book_id: string | null
           created_at: string
           file_path: string | null
+          genre: string | null
           id: string
+          language: string
           status: Database["public"]["Enums"]["manuscript_status"]
           submitted_at: string
           synopsis: string | null
@@ -216,7 +335,9 @@ export type Database = {
           book_id?: string | null
           created_at?: string
           file_path?: string | null
+          genre?: string | null
           id?: string
+          language?: string
           status?: Database["public"]["Enums"]["manuscript_status"]
           submitted_at?: string
           synopsis?: string | null
@@ -229,7 +350,9 @@ export type Database = {
           book_id?: string | null
           created_at?: string
           file_path?: string | null
+          genre?: string | null
           id?: string
+          language?: string
           status?: Database["public"]["Enums"]["manuscript_status"]
           submitted_at?: string
           synopsis?: string | null
@@ -292,6 +415,111 @@ export type Database = {
           {
             foreignKeyName: "notifications_user_id_fkey"
             columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      print_orders: {
+        Row: {
+          book_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          order_date: string
+          printer_details: string | null
+          printer_name: string
+          quantity: number
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          book_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          order_date?: string
+          printer_details?: string | null
+          printer_name: string
+          quantity: number
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          book_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          order_date?: string
+          printer_details?: string | null
+          printer_name?: string
+          quantity?: number
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "print_orders_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "books"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "print_orders_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      production_files: {
+        Row: {
+          book_id: string
+          created_at: string
+          file_name: string
+          file_path: string
+          id: string
+          kind: string
+          status: string
+          updated_at: string
+          uploaded_by: string | null
+        }
+        Insert: {
+          book_id: string
+          created_at?: string
+          file_name: string
+          file_path: string
+          id?: string
+          kind: string
+          status?: string
+          updated_at?: string
+          uploaded_by?: string | null
+        }
+        Update: {
+          book_id?: string
+          created_at?: string
+          file_name?: string
+          file_path?: string
+          id?: string
+          kind?: string
+          status?: string
+          updated_at?: string
+          uploaded_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "production_files_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "books"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "production_files_uploaded_by_fkey"
+            columns: ["uploaded_by"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
