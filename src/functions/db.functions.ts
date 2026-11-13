@@ -229,7 +229,7 @@ async function writeBook(context: { supabase: Client; userId: string }, data: Bo
     stock_quantity: numberOrNull(data.stock_quantity) ?? 0,
     author_name: textOrNull(data.author_name ?? ""),
     edition: textOrNull(data.edition ?? ""),
-    price: numberOrNull(data.price ?? ""),
+    price: data.price === undefined || data.price === "" ? null : numberOrNull(data.price),
     ...(data.planned_publication_date !== undefined ? { planned_publication_date: textOrNull(data.planned_publication_date) } : {}),
   };
 
