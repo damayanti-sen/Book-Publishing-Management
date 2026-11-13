@@ -29,3 +29,9 @@ describe('publishing rules', () => {
     expect(() => validateRoyaltyRate(10)).not.toThrow();
   });
 });
+import { toCsv } from '@/lib/report-export';
+describe('report CSV export', () => {
+  it('quotes values containing commas and quotes', () => {
+    expect(toCsv([['a,b', 'say "hi"', 3]])).toBe('"a,b","say ""hi""",3');
+  });
+});

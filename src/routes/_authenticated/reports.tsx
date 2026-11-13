@@ -4,6 +4,8 @@ import { pageHead } from '@/lib/page-head';
 import { DataTable } from "@/components/data-table";
 import { Notice, PageHeader, StatCard } from "@/components/page-parts";
 import { formatMoney, formatNumber } from "@/lib/format";
+import { Button } from "@/components/ui/button";
+import { toCsv } from "@/lib/report-export";
 import { listBooks, listRoyalties, listSales } from "@/functions/db.functions";
 
 export const Route = createFileRoute("/_authenticated/reports")({
@@ -61,7 +63,21 @@ function ReportsPage() {
         eyebrow="Module 7"
         title="Reports"
         description="Totals drawn from the sales, royalty and inventory records you can already see."
-      />
+      >
+        <div className="flex gap-2 print:hidden">
+          <Button size="sm" variant="outline" onClick={() => {
+            const csv = toCsv([
+              ["Summary", "Value"], ["Gross sales", totalGross.toFixed(2)], ["Royalties recorded", totalRoyalties.toFixed(2)], ["Stock on hand", unitsOnHand],
+              [], ["Channel", "Units", "Gross"], ...channelRows.map(r => [r.channel, r.units, r.gross.toFixed(2)]),
+              [], ["Royalty status", "Statements", "Amount"], ...royaltyRows.map(r => [r.status, r.count, r.amount.toFixed(2)]),
+            ]);
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+            a.download = "publishing-report.csv"; a.click(); URL.revokeObjectURL(a.href);
+          }}>Export CSV</Button>
+          <Button size="sm" variant="outline" onClick={() => window.print()}>Export PDF</Button>
+        </div>
+      </PageHeader>
 
       <div className="mb-8 grid gap-3 sm:grid-cols-3">
         <StatCard label="Gross sales" value={formatMoney(totalGross)} hint="All channels" />
