@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useAccess } from "@/lib/access";
-import { formatDate, formatNumber } from "@/lib/format";
+import { formatDate, formatMoney, formatNumber } from "@/lib/format";
 import { canManageBooks } from "@/lib/roles";
 import { createBook, listBooks, updateBook, type BookInput } from "@/functions/db.functions";
 
@@ -43,6 +43,9 @@ const EMPTY_BOOK = {
   status: "draft" as BookStatus,
   published_date: "",
   stock_quantity: "0",
+  author_name: "",
+  edition: "",
+  price: "",
 };
 
 export const Route = createFileRoute("/_authenticated/catalog")({
@@ -96,6 +99,9 @@ function CatalogPage() {
                         status: editing.status as BookStatus,
                         published_date: editing.published_date ?? "",
                         stock_quantity: String(editing.stock_quantity),
+                        author_name: editing.author_name ?? "",
+                        edition: editing.edition ?? "",
+                        price: editing.price == null ? "" : String(editing.price),
                       }
                     : EMPTY_BOOK
                 }
@@ -124,6 +130,9 @@ function CatalogPage() {
               </div>
             ),
           },
+          { header: "Author", cell: (row) => row.author_name ?? "—" },
+          { header: "Edition", cell: (row) => row.edition ?? "—" },
+          { header: "Price", cell: (row) => (row.price == null ? "—" : formatMoney(row.price)) },
           { header: "Category", cell: (row) => row.category ?? "—" },
           { header: "Language", cell: (row) => row.language },
           { header: "Status", cell: (row) => <StatusPill>{row.status}</StatusPill> },
@@ -186,6 +195,9 @@ function BookForm({
       published_date: form.published_date,
       stock_quantity: Number(form.stock_quantity) || 0,
       expected_stock_quantity: Number(initial.stock_quantity),
+      author_name: form.author_name,
+      edition: form.edition,
+      price: form.price,
     };
     try {
       await (bookId ? updateBook : createBook)({ data: payload });
@@ -218,6 +230,18 @@ function BookForm({
             value={form.subtitle}
             onChange={(event) => set("subtitle", event.target.value)}
           />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="book-author">Author</Label>
+          <Input id="book-author" value={form.author_name} onChange={(e) => set("author_name", e.target.value)} />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="book-edition">Edition</Label>
+          <Input id="book-edition" value={form.edition} onChange={(e) => set("edition", e.target.value)} />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="book-price">Price</Label>
+          <Input id="book-price" type="number" min={0} step="0.01" value={form.price} onChange={(e) => set("price", e.target.value)} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="book-isbn">ISBN</Label>

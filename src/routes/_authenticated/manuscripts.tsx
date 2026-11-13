@@ -1,6 +1,8 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { pageHead } from '@/lib/page-head';
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { FilePicker, OpenFile, uploadToStorage } from "@/components/file-upload";
+import { addManuscriptFile, listManuscriptFiles } from "@/functions/files.functions";
 import { toast } from "sonner";
 
 import { DataTable } from "@/components/data-table";
@@ -85,6 +87,8 @@ function ManuscriptsPage() {
             ),
           },
           { header: "Author", cell: (row) => row.authorName },
+          { header: "Genre", cell: (row) => row.genre ?? "—" },
+          { header: "Language", cell: (row) => row.language },
           {
             header: "Words",
             cell: (row) => (row.word_count == null ? "—" : row.word_count.toLocaleString()),
@@ -99,6 +103,7 @@ function ManuscriptsPage() {
               ),
           },
           { header: "Received", cell: (row) => formatDate(row.submitted_at) },
+          { header: "Files", cell: (row) => <FilesDialog id={row.id} title={row.title} /> },
         ]}
       />
     </>
@@ -147,6 +152,8 @@ function SubmitManuscriptDialog({ books }: { books: { id: string; title: string 
   const [synopsis, setSynopsis] = useState("");
   const [wordCount, setWordCount] = useState("");
   const [bookId, setBookId] = useState("none");
+  const [genre, setGenre] = useState("");
+  const [language, setLanguage] = useState("English");
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -158,6 +165,8 @@ function SubmitManuscriptDialog({ books }: { books: { id: string; title: string 
           synopsis,
           word_count: wordCount,
           book_id: bookId === "none" ? "" : bookId,
+          genre,
+          language,
         },
       });
       setOpen(false);
@@ -165,6 +174,8 @@ function SubmitManuscriptDialog({ books }: { books: { id: string; title: string 
       setSynopsis("");
       setWordCount("");
       setBookId("none");
+      setGenre("");
+      setLanguage("English");
       await router.invalidate();
       toast.success("Manuscript submitted.");
     } catch (error) {
@@ -207,6 +218,14 @@ function SubmitManuscriptDialog({ books }: { books: { id: string; title: string 
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
+              <Label htmlFor="ms-genre">Genre</Label>
+              <Input id="ms-genre" value={genre} onChange={(e) => setGenre(e.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="ms-language">Language</Label>
+              <Input id="ms-language" value={language} required onChange={(e) => setLanguage(e.target.value)} />
+            </div>
+            <div className="space-y-2">
               <Label htmlFor="ms-words">Word count</Label>
               <Input
                 id="ms-words"
@@ -237,6 +256,39 @@ function SubmitManuscriptDialog({ books }: { books: { id: string; title: string 
             {busy ? "Submitting…" : "Submit manuscript"}
           </Button>
         </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+type MsFile = Awaited<ReturnType<typeof listManuscriptFiles>>[number];
+function FilesDialog({ id, title }: { id: string; title: string }) {
+  const [open, setOpen] = useState(false);
+  const [files, setFiles] = useState<MsFile[]>([]);
+  const load = () => listManuscriptFiles({ data: { manuscriptId: id } }).then(setFiles).catch((e) => toast.error(e.message));
+  useEffect(() => { if (open) void load(); }, [open]);
+  const upload = (kind: "manuscript" | "supporting") => async (file: File) => {
+    const path = await uploadToStorage(`manuscripts/${id}`, file);
+    await addManuscriptFile({ data: { manuscriptId: id, kind, fileName: file.name, filePath: path } });
+    await load();
+  };
+  const versions = files.filter((f) => f.kind === "manuscript");
+  const docs = files.filter((f) => f.kind === "supporting");
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild><Button size="sm" variant="outline">Files</Button></DialogTrigger>
+      <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-lg">
+        <DialogHeader><DialogTitle>Files — {title}</DialogTitle></DialogHeader>
+        <section className="space-y-2">
+          <h3 className="font-medium">Manuscript versions</h3>
+          <FilePicker label="Upload new version" onUpload={upload("manuscript")} />
+          {versions.length ? <ul className="space-y-1 text-sm">{versions.map((f) => <li key={f.id}>Version {f.version}: <OpenFile path={f.file_path} name={f.file_name} /> · {formatDate(f.created_at)}</li>)}</ul> : <p className="text-sm text-muted-foreground">No versions uploaded.</p>}
+        </section>
+        <section className="space-y-2">
+          <h3 className="font-medium">Supporting documents</h3>
+          <FilePicker label="Upload document" onUpload={upload("supporting")} />
+          {docs.length ? <ul className="space-y-1 text-sm">{docs.map((f) => <li key={f.id}><OpenFile path={f.file_path} name={f.file_name} /> · {formatDate(f.created_at)}</li>)}</ul> : <p className="text-sm text-muted-foreground">No documents uploaded.</p>}
+        </section>
       </DialogContent>
     </Dialog>
   );

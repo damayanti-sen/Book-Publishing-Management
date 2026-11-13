@@ -204,6 +204,10 @@ export interface BookInput {
   published_date: string;
   stock_quantity: number;
   expected_stock_quantity?: number;
+  author_name?: string;
+  edition?: string;
+  price?: number | string;
+  planned_publication_date?: string;
 }
 
 async function writeBook(context: { supabase: Client; userId: string }, data: BookInput) {
@@ -223,6 +227,10 @@ async function writeBook(context: { supabase: Client; userId: string }, data: Bo
     status: data.status,
     published_date: textOrNull(data.published_date),
     stock_quantity: numberOrNull(data.stock_quantity) ?? 0,
+    author_name: textOrNull(data.author_name ?? ""),
+    edition: textOrNull(data.edition ?? ""),
+    price: data.price === undefined || data.price === "" ? null : numberOrNull(data.price),
+    ...(data.planned_publication_date !== undefined ? { planned_publication_date: textOrNull(data.planned_publication_date) } : {}),
   };
 
   if (data.id && data.expected_stock_quantity === undefined) throw new Error('Reload the book before saving.');
@@ -255,7 +263,7 @@ export const listManuscripts = createServerFn({ method: "POST" })
     const { data, error } = await context.supabase
       .from("manuscripts")
       .select(
-        "id, title, synopsis, word_count, status, submitted_at, book_id, author_id, author:profiles!manuscripts_author_id_fkey ( full_name )",
+        "id, title, synopsis, genre, language, word_count, status, submitted_at, book_id, author_id, author:profiles!manuscripts_author_id_fkey ( full_name )",
       )
       .order("submitted_at", { ascending: false });
     if (error) throw new Error(error.message);
@@ -270,22 +278,26 @@ export interface ManuscriptInput {
   synopsis: string;
   word_count: number | string;
   book_id: string;
+  genre?: string;
+  language?: string;
 }
 
 export const submitManuscript = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: ManuscriptInput) => input)
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase.from("manuscripts").insert({
+    const { data: saved, error } = await context.supabase.from("manuscripts").insert({
       title: text(data.title),
       synopsis: textOrNull(data.synopsis),
       word_count: numberOrNull(data.word_count),
       book_id: textOrNull(data.book_id),
+      genre: textOrNull(data.genre ?? ""),
+      language: text(data.language ?? "") || "English",
       author_id: context.userId,
       status: "submitted",
-    });
+    }).select("id").single();
     if (error) throw new Error(error.message);
-    return { ok: true };
+    return { ok: true, id: saved.id };
   });
 
 export interface ManuscriptStatusInput {
